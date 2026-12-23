@@ -2,15 +2,29 @@
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "metadata": {
     "description": "Tree-sitter grammar for Beancount",
-    "version": "2.5.1",
+    "version": "2.6.0",
     "links": {
-      "repository": "https://github.com/polarmutex/tree-sitter-beancount"
-    }
+      "repository": "https://github.com/grammar-grove/tree-sitter-beancount"
+    },
+    "license": "MIT",
+    "authors": [
+      {
+        "name": "PolarMutex"
+      }
+    ]
   },
   "grammars": [
     {
       "name": "beancount",
-      "scope": "source.beancount"
+      "scope": "source.beancount",
+      "camelcase": "Beancount",
+      "title": "Beancount",
+      "file-types": ["beancount", "bean"],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "locals": "queries/locals.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "^beancount$"
     }
   ]
 }
