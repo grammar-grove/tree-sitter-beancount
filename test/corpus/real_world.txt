@@ -163,3 +163,26 @@ A headline with more stars than the scanner state holds in one byte
   (section
     (headline
       (item))))
+
+================================================================================
+Currency metadata that reads like a boolean or NULL is a currency
+================================================================================
+
+2024-01-01 open Assets:Cash
+  currency: TRUE
+  currency: NULL
+
+--------------------------------------------------------------------------------
+
+(file
+  (open
+    (date)
+    (account)
+    (key_value
+      (key)
+      (value
+        (currency)))
+    (key_value
+      (key)
+      (value
+        (currency)))))

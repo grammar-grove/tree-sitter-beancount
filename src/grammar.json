@@ -945,14 +945,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "bool"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_none"
-        },
-        {
-          "type": "SYMBOL",
           "name": "_number_expr"
         },
         {

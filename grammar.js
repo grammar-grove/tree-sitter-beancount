@@ -173,9 +173,8 @@ module.exports = grammar({
         ),
       ),
 
-    // Every `value` but an account, which is the same text as a currency.
-    _currency_value: ($) =>
-      choice($.currency, $.string, $.date, $.tag, $.bool, $._none, $._number_expr, $.amount, $.unquoted_string),
+    // Every `value` but those that are the same text as a currency: an account, a boolean and `NULL`.
+    _currency_value: ($) => choice($.currency, $.string, $.date, $.tag, $._number_expr, $.amount, $.unquoted_string),
 
     value: ($) =>
       prec.left(
