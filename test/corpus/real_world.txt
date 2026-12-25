@@ -1,0 +1,165 @@
+================================================================================
+Dates with a single-digit month or day
+================================================================================
+
+2016/1/5 open Assets:Cash
+2016-10-9 close Assets:Cash
+
+--------------------------------------------------------------------------------
+
+(file
+  (open
+    (date)
+    (account))
+  (close
+    (date)
+    (account)))
+
+================================================================================
+Posting amounts that leave the currency or the number out
+================================================================================
+
+2024-01-01 * "a"
+  Expenses:Stuff   4.14
+  Assets:Cash   USD
+  Assets:Bank   -1 HOOL @ 120.00
+  Assets:Other
+
+--------------------------------------------------------------------------------
+
+(file
+  (transaction
+    (date)
+    (txn)
+    (narration)
+    (posting
+      (account)
+      (incomplete_amount
+        (number)))
+    (posting
+      (account)
+      (incomplete_amount
+        (currency)))
+    (posting
+      (account)
+      (incomplete_amount
+        (unary_number_expr
+          (minus)
+          (number))
+        (currency))
+      (at)
+      (price_annotation
+        (incomplete_amount
+          (number))))
+    (posting
+      (account))))
+
+================================================================================
+Currency metadata with a string, and metadata followed by a comment
+================================================================================
+
+2024-01-01 * "a"
+  currency: "CNY"
+  currency: USD ; bought
+  note: "x" ; why
+  Assets:Cash
+2024-01-02 open Assets:Cash
+  opened: "x" ; when
+
+--------------------------------------------------------------------------------
+
+(file
+  (transaction
+    (date)
+    (txn)
+    (narration)
+    (key_value
+      (key)
+      (value
+        (string)))
+    (key_value
+      (key)
+      (value
+        (currency)))
+    (comment)
+    (key_value
+      (key)
+      (value
+        (string)))
+    (comment)
+    (posting
+      (account)))
+  (open
+    (date)
+    (account)
+    (key_value
+      (key)
+      (value
+        (string)))
+    (comment)))
+
+================================================================================
+Futures symbols start with a slash
+================================================================================
+
+2024-01-01 commodity /ES
+2024-01-01 price /6E 1.08 USD
+2024-01-01 * "a"
+  Assets:Cash   3/2 USD
+
+--------------------------------------------------------------------------------
+
+(file
+  (commodity
+    (date)
+    (currency))
+  (price
+    (date)
+    (currency)
+    (amount
+      (number)
+      (currency)))
+  (transaction
+    (date)
+    (txn)
+    (narration)
+    (posting
+      (account)
+      (incomplete_amount
+        (binary_number_expr
+          (number)
+          (slash)
+          (number))
+        (currency)))))
+
+================================================================================
+A flag line that goes on with a character ending in the byte of a star
+================================================================================
+
+*个 note
+2024-01-01 open Assets:Cash
+
+--------------------------------------------------------------------------------
+
+(file
+  (flag)
+  (open
+    (date)
+    (account)))
+
+================================================================================
+A headline with more stars than the scanner state holds in one byte
+================================================================================
+
+**************************************************************************************************************************************************************************************************************************************************************** deep
+* top
+
+--------------------------------------------------------------------------------
+
+(file
+  (section
+    (headline
+      (item)))
+  (section
+    (headline
+      (item))))

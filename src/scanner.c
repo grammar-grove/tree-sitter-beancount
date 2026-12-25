@@ -8,6 +8,7 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <tree_sitter/parser.h>
 #include <wctype.h>
 
@@ -275,7 +276,7 @@ static bool in_error_recovery(const bool *valid_symbols) {
  *
  * Headlines in org-mode style sections start with '*' or markdown-style '#'.
  */
-static inline bool is_headline_marker(char c) {
+static inline bool is_headline_marker(int32_t c) {
     return c == '*' || c == '#';
 }
 
@@ -353,7 +354,9 @@ static bool parse_section_header(Scanner *scanner,
     int16_t stars = 1;
     skip(lexer);
     while (is_headline_marker(lexer->lookahead)) {
-        stars++;
+        // The serialized state holds one byte per headline level.
+        if (stars < UINT8_MAX)
+            stars++;
         skip(lexer);
     }
 

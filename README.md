@@ -16,6 +16,13 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Limitations
+
+- A metadata value that is a bare currency (`kk: USD`) is an `account`: the two are the same text, and telling them
+  apart would change the tree of files that parse today. The `currency:` key is the exception.
+- The deprecated `|` between payee and narration is not recognized.
+- A line starting with text that is not a date, directive, flag or headline is an error.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:

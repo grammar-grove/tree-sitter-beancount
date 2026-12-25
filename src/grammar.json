@@ -218,7 +218,7 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "((000[1-9]|00[1-9]\\d|0[1-9]\\d{2}|[1-9]\\d{3})[-\\/](0[1-9]|1[0-2])[-\\/](0[1-9]|[12]\\d|3[01]))"
+        "value": "((000[1-9]|00[1-9]\\d|0[1-9]\\d{2}|[1-9]\\d{3})[-\\/](0?[1-9]|1[0-2])[-\\/](0?[1-9]|[12]\\d|3[01]))"
       }
     },
     "account": {
@@ -253,7 +253,7 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[A-Z][A-Z0-9\\'\\._\\-]*[A-Z0-9]?"
+        "value": "[A-Z][A-Z0-9\\'\\._\\-]*[A-Z0-9]?|\\/[A-Z0-9\\'\\._\\-]*[A-Z][A-Z0-9\\'\\._\\-]*"
       }
     },
     "string": {
@@ -759,8 +759,22 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "incomplete_amount"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "incomplete_amount"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_bare_currency"
+                    },
+                    "named": true,
+                    "value": "incomplete_amount"
+                  }
+                ]
               },
               {
                 "type": "BLANK"
@@ -894,7 +908,7 @@
                       "type": "ALIAS",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "value_currency"
+                        "name": "_currency_value"
                       },
                       "named": true,
                       "value": "value"
@@ -909,6 +923,47 @@
           }
         ]
       }
+    },
+    "_currency_value": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "currency"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "date"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tag"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "bool"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_none"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_number_expr"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "amount"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "unquoted_string"
+        }
+      ]
     },
     "value": {
       "type": "PREC_LEFT",
@@ -962,15 +1017,6 @@
           }
         ]
       }
-    },
-    "value_currency": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "currency"
-        }
-      ]
     },
     "key_value": {
       "type": "CHOICE",
@@ -1032,6 +1078,22 @@
         {
           "type": "SYMBOL",
           "name": "key_value"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "comment",
+              "content": {
+                "type": "SYMBOL",
+                "name": "comment"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -1687,10 +1749,22 @@
           "name": "_number_expr"
         },
         {
-          "type": "SYMBOL",
-          "name": "currency"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "currency"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
+    },
+    "_bare_currency": {
+      "type": "SYMBOL",
+      "name": "currency"
     },
     "cost_spec": {
       "type": "CHOICE",

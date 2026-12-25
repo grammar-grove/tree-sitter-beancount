@@ -62,7 +62,7 @@ module.exports = grammar({
     flag: ($) => token(/[!&?%PSTCURM*#]/),
     _none: ($) => token("NULL"),
     bool: ($) => token(/TRUE|FALSE/),
-    date: ($) => token(/((000[1-9]|00[1-9]\d|0[1-9]\d{2}|[1-9]\d{3})[-\/](0[1-9]|1[0-2])[-\/](0[1-9]|[12]\d|3[01]))/),
+    date: ($) => token(/((000[1-9]|00[1-9]\d|0[1-9]\d{2}|[1-9]\d{3})[-\/](0?[1-9]|1[0-2])[-\/](0?[1-9]|[12]\d|3[01]))/),
     // Account names: Assets|Liabilities|Equity|Income|Expenses followed by colon-separated components
     // Components can contain Unicode letters/numbers including CJK characters
     // account: $ => $.identifier, // token(/[^\s\\ \n\r]/),
@@ -79,7 +79,8 @@ module.exports = grammar({
           ),
         ),
       ),
-    currency: ($) => token(/[A-Z][A-Z0-9\'\._\-]*[A-Z0-9]?/),
+    // A leading `/` marks a futures symbol, which needs at least one letter.
+    currency: ($) => token(/[A-Z][A-Z0-9\'\._\-]*[A-Z0-9]?|\/[A-Z0-9\'\._\-]*[A-Z][A-Z0-9\'\._\-]*/),
     string: ($) => token(/"([^"]|\\")*"/),
     unquoted_string: ($) => token(prec(-1, /[^\r\n]+/)),
     number: ($) => token(/([0-9]+|[0-9][0-9,]+[0-9])(\.[0-9]*)?/),
@@ -154,7 +155,7 @@ module.exports = grammar({
         $._indent,
         field("optflag", optional($.optflag)),
         field("account", $.account),
-        field("amount", optional($.incomplete_amount)),
+        field("amount", optional(choice($.incomplete_amount, alias($._bare_currency, $.incomplete_amount)))),
         field("cost_spec", optional($.cost_spec)),
         optional(seq(choice($.at, $.atat), field("price_annotation", optional($.price_annotation)))),
         field("comment", optional($.comment)),
@@ -168,9 +169,13 @@ module.exports = grammar({
         seq(
           alias("currency", $.key),
           ":",
-          optional(seq(repeat(/ /), field("value", alias($.value_currency, $.value)))),
+          optional(seq(repeat(/ /), field("value", alias($._currency_value, $.value)))),
         ),
       ),
+
+    // Every `value` but an account, which is the same text as a currency.
+    _currency_value: ($) =>
+      choice($.currency, $.string, $.date, $.tag, $.bool, $._none, $._number_expr, $.amount, $.unquoted_string),
 
     value: ($) =>
       prec.left(
@@ -189,8 +194,6 @@ module.exports = grammar({
         ),
       ),
 
-    value_currency: ($) => seq($.currency),
-
     key_value: ($) => choice($.currency_key_value, prec.left(seq($.key, ":", optional(seq(repeat(/ /), $.value))))),
 
     _key_value_line: ($) =>
@@ -202,6 +205,7 @@ module.exports = grammar({
                 $.value,
             )),*/
         $.key_value,
+        optional(field("comment", $.comment)),
         $._eol,
       ),
 
@@ -312,8 +316,11 @@ module.exports = grammar({
     incomplete_amount: ($) =>
       seq(
         $._number_expr, // maybe_number
-        $.currency, // maybe_currenecy
+        optional($.currency), // maybe_currency
       ),
+
+    // A posting amount that leaves the number to be interpolated.
+    _bare_currency: ($) => $.currency,
 
     // OPTIONAL
     cost_spec: ($) =>
